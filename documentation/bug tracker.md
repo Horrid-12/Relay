@@ -14,26 +14,27 @@
 - **Severity**: High (GUI unusable, no user-visible error)
 - **Description**: `_toggle_browser_login()` in `relay_gui.py:280-288` references `self.entry_pass` and `self.opt_browser`, neither of which is ever created. Only `entry_user`, `entry_cookie`, `entry_token`, and `entry_repo` are built (lines 113-125). `_load_saved_config()` calls `_toggle_browser_login()` at line 246 whenever a saved config has `browser_login: true`.
 - **Impact**: `self.entry_pass` raises `AttributeError`. The surrounding `except Exception: pass` at line 249 swallows it silently, so the GUI appears to launch with no error — but the saved username is left half-loaded and the `browser_choice` restore on line 248 never runs. Any config that once had browser login enabled stays broken across restarts.
-- **Required Fix**: Either remove the dead browser-login code path (it is vestigial from the pre-REST automation era) or re-create the missing widgets. Note that `Spider.__init__` accepts `browser_login`/`browser_name` but never uses them (`spider.py:14`), and `relay.py` never reads the `browser_login_mode` / `browser_name_choice` globals that `relay_gui.py:334-335` sets, so the feature is non-functional end to end. Removing it is the honest fix. Also stop swallowing exceptions in `_load_saved_config` — log them instead.
+- **Required Fix**: Either remove the dead browser-login code path (it is vestigial from the pre-REST automation era) or re-create the missing widgets. Note that `Spider.__init__` accepts `browser_login`/`browser_name` but never uses them (`spider.py:14`), and `relay.py` never reads the `browser_login_mode` / `browser_name_choice` globals that `relay_gui.py:334-335` sets, so the feature is non-functional end to end. Removing it is the honest fix.
+- **Resolution**: ✅ Closed by removal. The desktop GUI and `relay_gui.py` were deleted in 1.1.0, along with the unused `browser_login` / `browser_name` parameters on `Spider`.
 
 ### 3. README Advertises a Binary That Is Not Shipped
 - **Severity**: Medium (broken first-run instructions)
 - **Description**: The README previously told users to run the pre-built `dist/Relay.exe` directly. `dist/` and `build/` are both gitignored, so no executable exists in a fresh clone.
 - **Impact**: First-time users following the GUI section hit a missing-file error with no indication that they need to run `python build.py` first.
-- **Required Fix**: ✅ Fixed — the section now says no binary is committed and directs users to `python build.py`.
+- **Required Fix**: ✅ Fixed twice over — first by pointing at `python build.py`, then in 1.1.0 by deleting the build pipeline entirely (there is no binary to advertise; the extension is installed through the browser).
 - **Correction**: the claim that `dist/` is gitignored was wrong. `.gitignore` covered `build/` and `extension/dist/` but not the root `dist/`, so a locally built 27 MB `dist/Relay.exe` showed up as untracked and was one `git add .` away from being committed. Found while producing the 1.0.0 build; `dist/` is now ignored.
 
 ### 4. Version Numbers Are Inconsistent Across Interfaces
 - **Severity**: Low (cosmetic, but confusing for bug reports)
 - **Description**: The desktop GUI reported `v0.2` (`relay_gui.py:64` and `:100`), while the browser extension was at `0.4.0` (`extension/manifest.json:4`). There was no shared version constant and no CHANGELOG to explain the divergence.
 - **Impact**: Users and maintainers cannot tell which build is current, and bug reports citing a version are ambiguous.
-- **Required Fix**: ✅ Done at the 1.0.0 release. Unified on a single scheme: `relay_gui.py` now has one `VERSION` constant driving both the window title and the header label (so the two cannot drift), and `extension/manifest.json` carries the same `1.0.0`. `extension/tools/package.ps1` reads the version from the manifest, so the package filename follows automatically. The extension popup reads `runtime.getManifest().version` rather than hardcoding a badge. The two files still have to be bumped together, but the GUI's internal duplication is gone. `CHANGELOG.md` now also records what changed in each release, which this entry previously noted was missing.
+- **Required Fix**: ✅ Done at the 1.0.0 release for the GUI, and fully closed in 1.1.0 by removing the GUI: `extension/manifest.json` is now the only version constant. `extension/tools/package.ps1` reads it for the archive filename and the popup reads `runtime.getManifest().version` for its badge, so there is nothing left to drift. `CHANGELOG.md` records what changed in each release.
 
 ### 5. A Failure Older Than the Newest Commit Is Never Retried
 - **Severity**: Medium (silent, one-off data loss)
 - **Description**: `submissions.json` is a single newest-first list and both sync engines treat `state[0]` as the cursor: pagination halts the moment that link is reached. A submission whose source could not be fetched is now correctly left out of the index, so it stays *ahead* of the cursor and is retried — but only while newer submissions keep succeeding. If a newer submission commits successfully first, the cursor moves above the failure and the older failure becomes unreachable by any future sync.
 - **Impact**: For a batch like `[C ok, B fails, A ok]`, `B` is lost. `A` is still saved, because the code commits every retrievable submission rather than stopping at the first failure — stopping there would strand `A` as well and lose strictly more.
-- **Required Fix**: Needs a real change to the state format, e.g. a separate `pending` list of unretrievable submissions that sync drains independently of the main cursor. That alters the format shared by the CLI, GUI and extension, so it is deliberately out of scope for 1.0.0. Pinned by `extension/tools/synctest.js` scenario 4 and the matching Python case so the current trade-off is deliberate rather than accidental.
+- **Required Fix**: Needs a real change to the state format, e.g. a separate `pending` list of unretrievable submissions that sync drains independently of the main cursor. That alters the format shared by the CLI and extension, so it has been deliberately deferred. Pinned by `extension/tools/synctest.js` scenario 4 and the matching Python case so the current trade-off is deliberate rather than accidental.
 - **Workaround**: `python -m scripts.repair --apply` re-fetches by submission id and is not subject to the cursor at all.
 
 ## Closed Bugs
@@ -45,4 +46,4 @@
 - ✅ Code missing for C++ and PyPy (Language mapping fixed)
 - ✅ Code extraction failing on extension (Fixed via REST API fallback & `credentials: include`)
 - ✅ Commit flood from overwriting existing solutions (Fixed via deduplication logic)
-- ✅ README claimed a pre-built `dist/Relay.exe` that is not in the repo (README now points to `python build.py`)
+- ✅ README claimed a pre-built `dist/Relay.exe` that is not in the repo (moot in 1.1.0: the desktop build and `dist/` were removed)

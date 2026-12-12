@@ -4,6 +4,36 @@ All notable changes to Relay.
 
 ---
 
+## 1.1.0 - 12 December 2026
+
+Relay is an extension-only app.
+
+### Removed
+
+- **Desktop GUI.** `relay_gui.py`, its Tkinter UI, the bundled Inter fonts and
+  the `~/.relay/config.json` credential cache are gone. The extension popup is
+  the interface; there is one place to configure a sync.
+- **PyInstaller build pipeline.** `build.py`, `Relay.spec`, `requirements.txt`'s
+  `PyInstaller` dependency and the `dist/Relay.exe` flow were deleted. A
+  browser extension needs no build step, and the binary was a second release
+  surface that could drift from the extension version.
+- **`extension/README.md`.** Its install, usage and package documentation moved
+  into the root `README.md`, so there is a single up-to-date README.
+
+### Added
+
+- **Popup screenshots** in the root README: empty, configured, syncing, and a
+  completed sync showing a skipped submission.
+
+### Changed
+
+- README, `Architecture.md` and `Analysis.md` now describe the extension as the
+  product, with the Python CLI and repair tool documented as optional tooling.
+- `Spider` no longer accepts the unused `browser_login` / `browser_name`
+  arguments left over from the GUI era.
+
+---
+
 ## 1.0.0 - 1 October 2026
 
 First stable release. The desktop app and browser extension are now both

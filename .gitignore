@@ -20,12 +20,7 @@ venv/
 # Build & packaging artifacts
 build/
 dist/
-*.spec
 extension/dist/
-
-# Documentation & Analysis notes
-Architecture.md
-Analysis.md
 
 # Logs & Credentials
 credentials.py

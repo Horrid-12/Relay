@@ -18,6 +18,12 @@ Currently working on resolving invalid file path issues that prevent Windows use
 - **Code Heuristic Broadening:** Expanded the `findCode` regex/heuristic to detect `#include`, `using namespace`, `def `, and `import ` patterns to reliably locate the code snippet inside the JSON payload.
 - **State Saving Reliability:** Fixed a URL encoding bug in the extension's `saveState` where `contents/submissions.json` was being encoded to `contents%2Fsubmissions.json`, resulting in a GitHub API 404 error.
 
+### Extension-Only Consolidation (1.1.0)
+- **Desktop app retired:** deleted `relay_gui.py`, `build.py`, `Relay.spec`, the bundled `fonts/`, and the `build/`/`dist/` outputs. The popup is the only GUI; PyInstaller is no longer a dependency.
+- **Single README:** merged `extension/README.md` into the root `README.md` (install, usage, package, layout, tests) and added a screenshot gallery covering the empty, configured, syncing and completed popup states.
+- **Docs realigned:** `Architecture.md` and `Analysis.md` rewritten around `background.js` + popup, with the CLI/repair tool as optional tooling; Bug Tracker GUI entries closed by removal.
+- **Dead code dropped:** removed the unused `browser_login` / `browser_name` parameters from `Spider.__init__`.
+
 ### Repository Maintenance
 - **History Cleanup:** Squashed ~100 flooded duplicate commits down to a single clean commit using the GitHub API.
 - **Heatmap Ghost Commit Fix:** Deleted and fully recreated the `HackerRank-Solutions` repository with the original README to purge orphaned commits that were lingering in GitHub's contribution heatmap cache.
