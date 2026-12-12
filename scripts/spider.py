@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 logger = logging.getLogger("Relay.Spider")
 
 class Spider:
-    def __init__(self, username, cookie, browser_login=False, browser_name=None):
+    def __init__(self, username, cookie):
         self.username = username
         self.cookie = cookie
         self.submissions = []
