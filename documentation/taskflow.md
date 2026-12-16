@@ -1,7 +1,7 @@
 # Relay Taskflow
 
 ## Active Workflow
-Currently working on resolving invalid file path issues that prevent Windows users from cloning the repository.
+No active workflow. The Windows file-path issue was investigated and found to be a non-issue — GitHub normalises paths server-side.
 
 ---
 

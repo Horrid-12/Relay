@@ -54,8 +54,9 @@ rebuilt on HackerRank's REST API with secure state management in your own repo.
 - **No silent data loss**: a submission whose source HackerRank will not return
   is skipped and reported, never written as an empty placeholder, and retried
   on the next sync.
-- **Local processing**: code extraction and processing happen in your browser;
-  only you talk to `hackerrank.com` and `api.github.com`.
+- **Local processing (extension)**: code extraction and processing happen in
+  your browser; only you talk to `hackerrank.com` and `api.github.com`. The
+  optional Python CLI runs the same logic locally on your machine.
 - **Cross-browser**: one Manifest V3 codebase, packaged as both `.zip` (Chrome,
   Edge) and `.xpi` (Firefox).
 
@@ -63,14 +64,14 @@ rebuilt on HackerRank's REST API with secure state management in your own repo.
 
 ## Requirements
 
-- Firefox **109+** or Chrome/Edge **121+**
+- Firefox **109+** (Manifest V3 declares `strict_min_version: 109.0`)
+- Chrome / Edge **Manifest V3 compatible** (no minimum version declared)
 - A GitHub Personal Access Token with the `repo` scope
 - You must be logged in to HackerRank (so the extension can read the cookie)
 
-The manifest declares both `background.scripts` (Firefox event page) and
-`background.service_worker` (Chrome). Each browser uses the one it supports:
-Firefox runs `background.js` as an event page, Chrome runs it as a service
-worker.
+The manifest declares both `background.scripts` (Firefox non-persistent
+background page) and `background.service_worker` (Chrome). Each browser uses
+the one it supports.
 
 ---
 
@@ -179,8 +180,11 @@ state format, so either tool can drive the same repository.
 
 ```bash
 pip install -r requirements.txt
-python -m scripts.relay --repo <Submissions_Repo_Name> --user <HackerRank_Username> --cookie <HackerRank_Cookie> --token <GitHub_Token>
+python -m scripts.relay
 ```
+
+All options are prompted interactively (the token and cookie are hidden). You
+can also pass them as arguments to skip the prompts:
 
 ```
 Options:
@@ -217,11 +221,13 @@ already contains such files, they are repairable:
 
 ```bash
 # dry run — reports what would change, writes nothing
-python -m scripts.repair --repo <Submissions_Repo_Name> --user <HackerRank_Username> --cookie <HackerRank_Cookie> --token <GitHub_Token>
+python -m scripts.repair
 
 # then, once the report looks right
-python -m scripts.repair --repo ... --user ... --cookie ... --token ... --apply
+python -m scripts.repair --apply
 ```
+
+All options are prompted interactively. Pass arguments to skip prompts.
 
 The tool matches each broken file back to its submission through the
 `Problem Link` header inside the file, re-fetches the real source, and writes it

@@ -50,7 +50,7 @@ solutions repository.
   groups your solutions by language, sorts them, and links each one to both
   the source file and the original HackerRank problem. The file is completely
   overwritten each time, so treat it as generated output and do not hand-edit
-  it. Works identically in the desktop app, the CLI, and the extension.
+  it. Works identically in the CLI and the extension.
 
 - **Repair tool.** New `scripts/repair.py` fixes solutions that older versions
   saved as empty placeholders. It matches each broken file back to its
@@ -58,9 +58,10 @@ solutions repository.
   runs as a preview by default, never changes `submissions.json`, and never
   claims to have fixed something it did not.
 
-- **Automated sync tests.** New end-to-end test suite that runs the whole sync
-  against a simulated HackerRank and GitHub, covering the cases that are hard
-  to reproduce by hand.
+- **Automated sync tests (extension).** New end-to-end test suite that runs
+  the whole sync against a simulated HackerRank and GitHub, covering the
+  cases that are hard to reproduce by hand. Unit tests for the pure helpers
+  are also included.
 
 ### Fixed
 
@@ -101,7 +102,7 @@ submission ID and is not affected.
 
 ### Verified before release
 
-- 27 logic tests and 26 end-to-end sync tests, all passing.
+- 27 logic tests and 26 end-to-end sync tests (extension), all passing.
 - The built `Relay.exe` was launched and confirmed to report version 1.0.0.
 - The packaged extension was confirmed to contain the fix.
 

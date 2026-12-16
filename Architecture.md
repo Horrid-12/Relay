@@ -7,9 +7,9 @@ Python CLI covers scheduled runs.
 
 ## 1. Extension shell (`extension/manifest.json`, `extension/popup/`)
 
-- **Manifest** declares both `background.scripts` (Firefox event page) and
-  `background.service_worker` (Chrome), the popup action, icons, and the two
-  host permissions that bound what the extension may touch
+- **Manifest** declares both `background.scripts` (Firefox non-persistent
+  background page) and `background.service_worker` (Chrome), the popup action,
+  icons, and the two host permissions that bound what the extension may touch
   (`www.hackerrank.com`, `api.github.com`). The `version` field is the single
   source of truth for the package filename and the popup badge.
 - **Popup** (`popup.html` / `popup.css` / `popup.js`) holds the GitHub token,
@@ -35,7 +35,7 @@ Runs entirely in the browser with no local server.
 - **Dedup and naming**: keeps only the newest submission per
   `(title, language)` pair, maps HackerRank language strings (`cpp`, `pypy3`,
   `csharp`, …) to extensions, and writes each solution under
-  `submissions/<language>/<problem>`.
+  `submissions/<sanitized-title><extension>`.
 - **GitHub integration**: authenticates with the token, creates the repository
   if missing, and commits through the contents API with SHA-conflict retries.
   The sync cursor is `submissions.json` stored in the repository itself, so any
@@ -67,4 +67,4 @@ tools can drive one repository.
 - `spider.py`: `requests` + `beautifulsoup4` layer over the HackerRank REST API.
 - `repair.py`: rewrites placeholder files left by old builds; dry run by
   default, never edits `submissions.json`.
-- `config.py`: URLs, pagination regex, logging to `~/.logs/relay.log`.
+- `config.py`: logging setup to `~/.logs/relay.log` (legacy URLs/regex unused).
